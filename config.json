@@ -1,0 +1,91 @@
+{
+  "_nota": "UNICO lugar de configuracion editable. El workflow lo lee de data/config.json al inicio de cada ejecucion.",
+  "version": 2,
+  "busqueda": {
+    "pais": "Colombia",
+    "reglas_ubicacion": {
+      "remoto": "cualquier ciudad de Colombia",
+      "hibrido": "Santander",
+      "presencial": "Santander"
+    },
+    "modalidades": [
+      "remoto",
+      "hibrido",
+      "presencial"
+    ],
+    "salario_minimo_cop": 0,
+    "umbral_matching": 70,
+    "seniority_aceptado": [
+      "senior",
+      "semi-senior",
+      "intermedio",
+      "mid",
+      "ssr"
+    ],
+    "seniority_excluido": [
+      "junior",
+      "trainee",
+      "practicante",
+      "aprendiz"
+    ],
+    "requiere_ingles": false,
+    "max_ofertas_por_portal": 40,
+    "max_ofertas_al_llm_por_ejecucion": 25
+  },
+  "portales_activos": [],
+  "keywords": {
+    "inclusion": [
+      "desarrollador",
+      "developer",
+      ".net",
+      "c#",
+      "blazor",
+      "react",
+      "backend",
+      "full stack",
+      "ingeniero de software",
+      "api",
+      "microservicios",
+      "sql",
+      "automatizacion"
+    ],
+    "exclusion": [
+      "practicante",
+      "aprendiz",
+      "junior",
+      "auxiliar",
+      "call center",
+      "recepcionista",
+      "conductor",
+      "ingles requerido",
+      "ingles excluyente",
+      "ingles avanzado",
+      "nivel b2",
+      "nivel c1",
+      "english required",
+      "fluent english",
+      "bilingue",
+      "bilingual"
+    ]
+  },
+  "llm": {
+    "provider": "opencode-go",
+    "base_url": "https://opencode.ai/inference/go/openai/v1",
+    "modelo": "deepseek-v4.1-flash",
+    "variante": "1017",
+    "temperature": 0,
+    "max_tokens": 3000,
+    "timeout_segundos": 60,
+    "coste_estimado_por_oferta_usd": 0.001,
+    "ofertas_por_lote": 5
+  },
+  "notificacion": {
+    "canal": "telegram",
+    "max_ofertas_por_mensaje": 10
+  },
+  "rutas": {
+    "csv_ofertas": "data/ofertas.csv",
+    "csv_vistas": "data/vistas.csv",
+    "log_errores": "data/errores.jsonl"
+  }
+}

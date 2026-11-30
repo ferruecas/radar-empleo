@@ -1,0 +1,170 @@
+{
+  "name": "RADAR - 03 TIC Jobs",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a0000000-0000-0000-0000-000000000001",
+      "name": "Manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a0000000-0000-0000-0000-000000000007",
+      "name": "Al iniciar",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:/Users/Fernando/radar-empleo/config.json",
+        "options": {}
+      },
+      "id": "a0000000-0000-0000-0000-000000000002",
+      "name": "Leer config",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "data"
+      },
+      "id": "a0000000-0000-0000-0000-000000000005",
+      "name": "Extraer config",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:/Users/Fernando/radar-empleo/profile.json",
+        "options": {}
+      },
+      "id": "a0000000-0000-0000-0000-000000000003",
+      "name": "Leer perfil",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "binaryPropertyName": "data"
+      },
+      "id": "a0000000-0000-0000-0000-000000000006",
+      "name": "Extraer perfil",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// ===== Helpers comunes (se inyectan en cada Code node al construir) =====\nconst UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';\n\nfunction decodeEntities(s) {\n  if (!s) return '';\n  const map = { aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', ntilde: 'ñ',\n    Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú', Ntilde: 'Ñ',\n    uuml: 'ü', Uuml: 'Ü', iexcl: '¡', iquest: '¿', laquo: '«', raquo: '»',\n    ndash: '–', mdash: '—', hellip: '…', middot: '·', euro: '€', deg: '°', apos: \"'\" };\n  return s\n    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)))\n    .replace(/&#(\\d+);/g, (_, d) => String.fromCharCode(parseInt(d, 10)))\n    .replace(/&([a-zA-Z]+);/g, (m, n) => (map[n] !== undefined ? map[n] : m))\n    .replace(/&amp;/g, '&').replace(/&quot;/g, '\"')\n    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ');\n}\n\nfunction stripHtml(html) {\n  return decodeEntities(String(html || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<br\\s*\\/?>/gi, '\\n')\n    .replace(/<\\/(p|li|div|h\\d)>/gi, '\\n')\n    .replace(/<[^>]+>/g, ' '))\n    .replace(/[ \\t\\xa0]+/g, ' ')\n    .replace(/\\n\\s*\\n+/g, '\\n')\n    .trim();\n}\n\nfunction norm(s) {\n  return String(s || '')\n    .replace(/\\bc#/gi, ' csharp ')\n    .replace(/\\.net\\b/gi, ' dotnet ')\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase()\n    .replace(/[^a-z0-9]+/g, ' ')\n    .trim();\n}\n\n// Coincidencia por keyword: palabras cortas (<=2) solo como palabra completa\nfunction matchAny(text, keywords) {\n  const t = ' ' + norm(text) + ' ';\n  return keywords.some((raw) => {\n    const k = norm(raw);\n    if (!k) return false;\n    if (k.length <= 2) return t.includes(' ' + k + ' ');\n    return t.includes(k);\n  });\n}\n\nfunction fnv1a(str) {\n  let h = 0x811c9dc5;\n  for (let i = 0; i < str.length; i++) {\n    h ^= str.charCodeAt(i);\n    h = Math.imul(h, 0x01000193) >>> 0;\n  }\n  return h.toString(16).padStart(8, '0');\n}\n\nfunction dedupeKey(oferta) {\n  return fnv1a(norm(oferta.titulo) + '|' + norm(oferta.empresa) + '|' + norm(oferta.ubicacion));\n}\n\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\n\nasync function http(helpers, url, opts = {}) {\n  const cfg = {\n    url,\n    headers: { 'user-agent': UA, 'accept-language': 'es-CO,es;q=0.9', ...(opts.headers || {}) },\n    timeout: opts.timeout || 25000,\n    ...(opts.method ? { method: opts.method } : {}),\n    ...(opts.body ? { body: opts.body } : {}),\n    ...(opts.json ? { json: opts.json } : {}),\n  };\n  let lastErr;\n  for (let attempt = 1; attempt <= 3; attempt++) {\n    try {\n      return await helpers.httpRequest(cfg);\n    } catch (e) {\n      lastErr = e;\n      const status = e && (e.statusCode || (e.response && e.response.status));\n      if (status && status >= 400 && status < 500 && status !== 429) break;\n      if (attempt < 3) await sleep(1500 * attempt);\n    }\n  }\n  throw lastErr;\n}\n\nfunction toIsoDate(es) {\n  const t = String(es || '').trim();\n  let m = t.match(/(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (m) return m[0];\n  m = t.match(/(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})/);\n  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;\n  const now = new Date();\n  if (/^hoy/i.test(t)) return now.toISOString().slice(0, 10);\n  if (/^ayer/i.test(t)) { now.setDate(now.getDate() - 1); return now.toISOString().slice(0, 10); }\n  const rel = t.match(/hace\\s+(\\d+)\\s+(hora|d[ií]a|semana|mes)/i);\n  if (rel) {\n    const n = parseInt(rel[1], 10);\n    const unit = rel[2].toLowerCase();\n    if (/hora/.test(unit)) now.setHours(now.getHours() - n);\n    else if (/d[ií]a/.test(unit)) now.setDate(now.getDate() - n);\n    else if (/semana/.test(unit)) now.setDate(now.getDate() - 7 * n);\n    else now.setMonth(now.getMonth() - n);\n    return now.toISOString().slice(0, 10);\n  }\n  return now.toISOString().slice(0, 10);\n}\n\nfunction inferModalidad(text) {\n  const t = norm(text);\n  if (/\\bremoto\\b|teletrabajo|work from home|100% remoto/.test(t)) return 'remoto';\n  if (/hibrid/.test(t)) return 'hibrido';\n  if (/presencial/.test(t)) return 'presencial';\n  return '';\n}\n\nfunction extractRequisitos(desc) {\n  const m = String(desc || '').match(/(requisitos|requerimientos|perfil|conocimientos|experiencia requerida)[^]*?(?=\\n{2,}|$)/i);\n  return m ? m[0].slice(0, 900).trim() : '';\n}\n\nfunction makeOffer(portal, o) {\n  const item = {\n    portal,\n    titulo: (o.titulo || '').replace(/\\s+/g, ' ').trim(),\n    empresa: (o.empresa || '').replace(/\\s+/g, ' ').trim() || 'No especificada',\n    ubicacion: (o.ubicacion || '').replace(/\\s+/g, ' ').trim(),\n    modalidad: o.modalidad || inferModalidad(`${o.titulo} ${o.descripcion} ${o.ubicacion}`),\n    salario: (o.salario || '').replace(/\\s+/g, ' ').trim() || 'No especificado',\n    descripcion: (o.descripcion || '').trim(),\n    requisitos: (o.requisitos || extractRequisitos(o.descripcion) || '').trim(),\n    fecha_publicacion: toIsoDate(o.fecha_publicacion),\n    url: o.url,\n    fecha_captura: new Date().toISOString(),\n  };\n  item.id_unico = portal + ':' + fnv1a(norm(item.url) || norm(item.titulo + item.empresa));\n  item.hash_dedupe = dedupeKey(item);\n  item.estado = 'nueva';\n  item.match_score = '';\n  item.match_justificacion = '';\n  item.skills_match = '';\n  item.skills_faltantes = '';\n  item.cv_version_id = '';\n  item.postulacion_estado = '';\n  return item;\n}\n\n// ===== CSV (RFC 4180 minimo) =====\nconst CSV_COLS = [\n  'id_unico', 'portal', 'titulo', 'empresa', 'ubicacion', 'modalidad', 'salario',\n  'descripcion', 'requisitos', 'fecha_publicacion', 'url', 'fecha_captura',\n  'match_score', 'match_justificacion', 'skills_match', 'skills_faltantes',\n  'estado', 'cv_version_id', 'postulacion_estado', 'hash_dedupe', 'primera_vez_visto',\n];\n\nfunction csvEscape(v) {\n  const s = v === null || v === undefined ? '' : String(v);\n  if (/[\",\\n\\r]/.test(s)) return '\"' + s.replace(/\"/g, '\"\"') + '\"';\n  return s;\n}\n\nfunction parseCsv(text) {\n  const rows = [];\n  let row = [];\n  let field = '';\n  let inQ = false;\n  const s = String(text || '');\n  for (let i = 0; i < s.length; i++) {\n    const c = s[i];\n    if (inQ) {\n      if (c === '\"') {\n        if (s[i + 1] === '\"') { field += '\"'; i++; } else { inQ = false; }\n      } else field += c;\n    } else if (c === '\"') inQ = true;\n    else if (c === ',') { row.push(field); field = ''; }\n    else if (c === '\\n') { row.push(field); rows.push(row); row = []; field = ''; }\n    else if (c !== '\\r') field += c;\n  }\n  if (field.length || row.length) { row.push(field); rows.push(row); }\n  return rows.filter((r) => r.length > 1 || (r.length === 1 && r[0] !== ''));\n}\n\nfunction rowsToCsv(rows, cols) {\n  return rows.map((r) => cols.map((c) => csvEscape(r[c])).join(',')).join('\\r\\n') + '\\r\\n';\n}\n\n﻿// ===== Portal: TIC Jobs (ticjob.co) =====\n// Fuente: listado server-rendered (div.job-card-wrapper[data-url]) + detalle\n// Nota: el tablero de TIC Jobs tiene poco volumen (su busqueda devuelve el tablero completo).\n\nasync function main(helpers, config) {\n  const portal = 'ticjobs';\n  const base = 'https://www.ticjob.co';\n  const cfg = (config && config.busqueda) || {};\n  const incl = ((config && config.keywords && config.keywords.inclusion) || []).map(norm);\n  const excl = ((config && config.keywords && config.keywords.exclusion) || []).map(norm);\n  const maxOfertas = Number(cfg.max_ofertas_por_portal || 40);\n\n  let html;\n  try {\n    html = await http(helpers, `${base}/buscar-empleo`);\n  } catch (e) {\n    return [];\n  }\n\n  const cards = String(html).split(/<div class=\"job-card-wrapper\"\\s+data-url=\"/).slice(1);\n  const candidatas = [];\n  const seen = new Set();\n\n  for (const c of cards) {\n    const card = c.split(/<div class=\"job-card\"/)[0];\n    const urlM = card.match(/^([^\"]+)\"/);\n    if (!urlM) continue;\n    const url = urlM[1];\n    if (seen.has(url)) continue;\n\n    const titleM = card.match(/class=\"job-title[^\"]*\"[^>]*>([\\s\\S]*?)<\\/a>/);\n    const titulo = stripHtml(titleM ? titleM[1] : '');\n    if (!titulo) continue;\n\n    const nTitle = norm(titulo);\n    if (matchAny(titulo, excl)) continue;\n    if (!matchAny(titulo, incl)) continue;\n\n    const compM = card.match(/job-company-title\">\\s*<a[^>]*>([\\s\\S]*?)<\\/a>/);\n    const dateM = card.match(/date-field\">\\s*<p>([^<]*)<\\/p>/);\n    const locM = card.match(/location-field\">\\s*<p>([^<]*)<\\/p>/);\n    const descM = card.match(/<div class=\"job-description\">([\\s\\S]*?)<\\/div>/);\n\n    seen.add(url);\n    candidatas.push({\n      url,\n      titulo,\n      empresa: stripHtml(compM ? compM[1] : ''),\n      ubicacion: stripHtml(locM ? locM[1] : ''),\n      fecha_publicacion: dateM ? dateM[1].trim() : '',\n      descripcion: stripHtml(descM ? descM[1] : ''),\n      score: (nTitle.includes('net') || nTitle.includes('csharp') ? 3 : 0) + (nTitle.includes('backend') || nTitle.includes('full stack') ? 2 : 0),\n    });\n    if (candidatas.length >= maxOfertas) break;\n  }\n\n  candidatas.sort((a, b) => b.score - a.score);\n\n  for (const o of candidatas) {\n    try {\n      const det = await http(helpers, o.url);\n      const blocks = [...String(det).matchAll(/<script type=\"application\\/ld\\+json\"[^>]*>([\\s\\S]*?)<\\/script>/g)].map((m) => m[1]);\n      let jp = null;\n      for (const b of blocks) {\n        try {\n          const parsed = JSON.parse(b);\n          const stack = [parsed];\n          while (stack.length) {\n            const cur = stack.pop();\n            if (!cur || typeof cur !== 'object') continue;\n            if (Array.isArray(cur)) { cur.forEach((x) => stack.push(x)); continue; }\n            if (cur['@type'] === 'JobPosting') { jp = cur; break; }\n            Object.values(cur).forEach((v) => stack.push(v));\n          }\n        } catch (e) { /* bloque invalido */ }\n        if (jp) break;\n      }\n      if (jp) {\n        o.titulo = jp.title || o.titulo;\n        o.descripcion = stripHtml(jp.description || '') || o.descripcion;\n        o.fecha_publicacion = jp.datePosted || o.fecha_publicacion;\n        if (jp.hiringOrganization && jp.hiringOrganization.name) o.empresa = jp.hiringOrganization.name;\n        const addr = (jp.jobLocation && jp.jobLocation.address) || {};\n        o.ubicacion = [addr.addressLocality, addr.addressRegion].filter(Boolean).join(', ') || o.ubicacion;\n        if (jp.baseSalary && jp.baseSalary.value && jp.baseSalary.value.value) {\n          o.salario = `${jp.baseSalary.currency || 'COP'} ${Number(jp.baseSalary.value.value).toLocaleString('es-CO')} (mensual)`;\n        }\n      } else {\n        const bodyM = String(det).match(/<div class=\"job-description[^\"]*\">([\\s\\S]*?)<\\/div>\\s*<(?:div|section)[^>]*class=\"[^\"]*(?:apply|job-footer)/);\n        if (bodyM && stripHtml(bodyM[1]).length > (o.descripcion || '').length) o.descripcion = stripHtml(bodyM[1]);\n      }\n    } catch (e) { /* detalle caido: se conserva el snippet del listado */ }\n    await sleep(2000);\n  }\n\n  return candidatas.map((o) => makeOffer(portal, o));\n}\n\n// --- entrada del sub-flujo ---\nconst config = JSON.parse($('Extraer config').first().json.data);\nconst profile = JSON.parse($('Extraer perfil').first().json.data);\nreturn await main(this.helpers, config, profile);\n"
+      },
+      "id": "a0000000-0000-0000-0000-000000000004",
+      "name": "Extraer ofertas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Manual": {
+      "main": [
+        [
+          {
+            "node": "Leer config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Al iniciar": {
+      "main": [
+        [
+          {
+            "node": "Leer config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer config": {
+      "main": [
+        [
+          {
+            "node": "Extraer config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer config": {
+      "main": [
+        [
+          {
+            "node": "Leer perfil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer perfil": {
+      "main": [
+        [
+          {
+            "node": "Extraer perfil",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer perfil": {
+      "main": [
+        [
+          {
+            "node": "Extraer ofertas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "version": 2,
+  "generado_en": "2026-11-29",
+  "fuente": "cv/Fernando_Rueda_Hoja_de_Vida.pdf",
+  "nota_privacidad": "Perfil sin datos de contacto (email/telefono) a proposito: es el unico archivo que se envia al LLM. El CV completo nunca se envia.",
+  "identidad": {
+    "nombre": "Fernando Rueda Castaneda",
+    "titulo_profesional": "Ingeniero de Sistemas - Senior Developer"
+  },
+  "ubicacion": {
+    "pais": "Colombia",
+    "departamento_base": "Santander",
+    "ciudad_base": null,
+    "reglas": {
+      "remoto": "Cualquier ciudad de Colombia",
+      "hibrido": "Santander",
+      "presencial": "Santander"
+    }
+  },
+  "cargos_objetivo": [
+    "Senior Developer",
+    "Desarrollador Senior",
+    "Ingeniero de Software Senior",
+    "Desarrollador .NET Senior",
+    "Backend Developer Senior",
+    "Full Stack Developer Senior",
+    "Desarrollador .NET",
+    "Desarrollador Backend",
+    "Desarrollador Full Stack",
+    "Ingeniero de Software",
+    "Analista Desarrollador",
+    "Tech Lead / Lider Tecnico",
+    "Arquitecto de Software"
+  ],
+  "seniority": ["Senior", "Semi-senior (intermedio)"],
+  "seniority_nota": "Se aceptan ofertas senior y de nivel intermedio/semi-senior; se excluyen junior, aprendiz y practicante.",
+  "anios_experiencia": 7,
+  "resumen": "Ingeniero de Sistemas con mas de 7 anos de experiencia en desarrollo de software, modernizacion de aplicaciones empresariales e integracion de sistemas. Ha liderado equipos, con foco en automatizacion de procesos, IA aplicada al desarrollo, .NET/C#, React, APIs e integraciones, y bases de datos Oracle, SQL Server, MySQL y PostgreSQL.",
+  "skills": [
+    "Desarrollo backend",
+    "Desarrollo frontend",
+    "APIs REST",
+    "Microservicios",
+    "Integracion de sistemas",
+    "Modernizacion de aplicaciones legadas",
+    "Diseno de automatizaciones",
+    "Liderazgo de equipos",
+    "Analisis y levantamiento de requerimientos",
+    "Pruebas funcionales y unitarias",
+    "Scrum / agilidad",
+    "Optimizacion y depuracion",
+    "Documentacion tecnica"
+  ],
+  "tecnologias": {
+    "backend": ["C#", ".NET 8", ".NET Framework", "ASP.NET", "Python"],
+    "frontend": ["Blazor Server", "React", "TypeScript", "JavaScript", "jQuery", "HTML", "CSS", "Bootstrap"],
+    "datos": ["Oracle", "PL/SQL", "SQL Server", "MySQL", "PostgreSQL"],
+    "integracion_y_automatizacion": ["RabbitMQ", "n8n", "Windmill", "Azure DevOps", "Docker", "Jenkins", "IIS"],
+    "ia_y_herramientas": ["OpenCode", "Pi (agentes de IA)", "Git", "Postman"],
+    "calidad": ["utPLSQL", "pruebas funcionales", "pruebas unitarias"]
+  },
+  "industrias": "cualquiera",
+  "industrias_preferentes": [
+    "Tecnologia / consultoria TI",
+    "Seguros",
+    "Salud y productos farmaceuticos",
+    "Servicios financieros",
+    "Facturacion electronica"
+  ],
+  "idiomas": ["Espanol"],
+  "idiomas_nota": "El CV no declara nivel de ingles. Regla del usuario: solo ofertas que no requieran ingles.",
+  "requiere_ingles": false,
+  "educacion": [
+    {
+      "titulo": "Maestria en Arquitectura de Software",
+      "institucion": "Politecnico Grancolombiano",
+      "estado": "en curso",
+      "anio_estimado_fin": 2027
+    },
+    {
+      "titulo": "Ingenieria de Sistemas",
+      "institucion": "Universidad de Investigacion y Desarrollo (UDI)",
+      "estado": "graduado",
+      "anio": 2018
+    }
+  ],
+  "keywords_busqueda": [
+    "desarrollador .net",
+    "desarrollador senior",
+    "desarrollador backend",
+    "desarrollador full stack",
+    "ingeniero de software",
+    "backend developer",
+    "full stack developer",
+    "c#",
+    ".net",
+    "blazor",
+    "react",
+    "api rest",
+    "microservicios",
+    "sql server",
+    "oracle pl/sql",
+    "postgresql",
+    "azure devops",
+    "automatizacion",
+    "lider tecnico"
+  ],
+  "keywords_exclusion": [
+    "practicante",
+    "aprendiz sena",
+    "sin experiencia",
+    "junior",
+    "auxiliar",
+    "recepcionista",
+    "conductor",
+    "vigilante",
+    "call center",
+    "ventas puerta a puerta",
+    "cobranza",
+    "ingles requerido",
+    "ingles excluyente",
+    "ingles avanzado",
+    "ingles conversacional",
+    "nivel b2",
+    "nivel c1",
+    "english required",
+    "fluent english",
+    "advanced english"
+  ],
+  "keywords_exclusion_nota": "Se excluyen ofertas que EXIJAN ingles. 'Ingles deseable' o 'no indispensable' NO se excluye; el LLM lo evalua."
+}
