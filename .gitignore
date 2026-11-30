@@ -1,0 +1,31 @@
+# Secretos y configuracion local (NUNCA versionar)
+.env
+.env.*
+!.env.example
+
+# Documentos personales (el CV contiene email y telefono)
+cv/*
+!cv/.gitkeep
+
+# Datos generados / cache local (ofertas, ejecuciones, IDs de n8n)
+data/*
+!data/.gitkeep
+
+# n8n local
+.n8n/
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+npm-debug.log*
+
+# Dependencias
+node_modules/
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
